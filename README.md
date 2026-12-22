@@ -121,22 +121,26 @@ The fields are defined in `ADS_metrics.hpp`, in `heritage::MultiplicationMetrics
 - **`peak_aux_bytes`**: largest number of bytes held by live buffers during the call, in bytes. The output buffer is included.
 - **`elapsed_us`**: wall-clock time in microseconds, measured by `heritage::ScopedTimer` with `std::chrono::steady_clock`. The timer covers the whole call, including the empty-input return.
 
+## Limitations
+
+- Only unsigned integers are supported. Signs, division and conversion to decimal are not implemented.
+- The threshold is a parameter. The default, 32, was chosen from the benchmark. In `bench.csv` the recursion starts to pay off at about 64 limbs on the machine used.
+- Timings depend on the machine, the compiler and the debug assertions, which are active in the benchmark.
+
+
 ## Division of work
 
 Fill in the names before submitting.
 
 | Part | Responsible |
 | --- | --- |
-| `LimbBuffer`, `karatsuba.cpp`, `multiply.cpp` | [name] |
-| Tests and sanitizer runs | [name] |
-| Benchmark and `bench.csv` | [name] |
-| Pseudocode and hand-traced examples | [name] |
-| Report: complexity analysis and experiments | [name] |
-| Report: history, legacy and references | [name] |
-| README, final build and submission | [name] |
-
-## Limitations
-
-- Only unsigned integers are supported. Signs, division and conversion to decimal are not implemented.
-- The threshold is a parameter. The default, 32, was chosen from the benchmark. In `bench.csv` the recursion starts to pay off at about 64 limbs on the machine used.
-- Timings depend on the machine, the compiler and the debug assertions, which are active in the benchmark.
+| Historical paper and sources | Austeja Valiulyte |
+| Historical context, notes and curiosities | Austeja Valiulyte |
+| Algorithm reconstruction and pseudocode | Saja Fersi |
+| Implementation | Saja Fersi |
+| Correctness and testing | Saja Fersi |
+| Complexity and performance analysis | Hiba El hali |
+| Experimental evaluation | Saja Fersi |
+| Reality check, evolution and legacy | Hiba El hali |
+| Documentation | Everyone |
+| Reproducibility | Saja Fersi |
