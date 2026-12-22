@@ -139,7 +139,7 @@ Fill in the names before submitting.
 | Algorithm reconstruction and pseudocode | Saja Fersi |
 | Implementation | Saja Fersi |
 | Correctness and testing | Saja Fersi |
-| Complexity and performance analysis | Hiba El hali |
+| Complexity and performance analysis | Austeja Valiulyte, Hiba El hali |
 | Experimental evaluation | Saja Fersi |
 | Reality check, evolution and legacy | Hiba El hali |
 | Documentation | Everyone |
