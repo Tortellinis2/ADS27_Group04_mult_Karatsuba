@@ -1,16 +1,16 @@
 Karatsuba Algorithm
 
-HISTORY
+# HISTORY
 
 DESIGN AND HISTORICAL CONTEXT  
 The Karatsuba algorithm was originally developed in 1960 by a Russian scientist Anatoly Karatsuba. At the time he was a 23 year old post-graduate student. Two years later, in 1962, his discovery was published by his scientiﬁc advisor Kolmogorov in a paper, alongside with a different theorem developed by his peer Yuri Ofman. 
 
-What has led Karatsuba to the invention of the ﬁrst fast computational method was the negation of another hypothesis, on the complexity of multiplication being *O*(n^2), which was stated by Kolmogorov in his seminar. Within a week of it Karatsuba managed to discover a faster method, which was later given the name of *Karatsuba multiplication (*also known as *Karatsuba algorithm).* 
+What has led Karatsuba to the invention of the ﬁrst fast computational method was the negation of another hypothesis, on the complexity of multiplication being *O*(n^2), which was stated by Kolmogorov in his seminar. Within a week of it Karatsuba managed to discover a faster method, which was later given the name of Karatsuba multiplication (also known as *Karatsuba algorithm).
 
 CURIOSITIES  
 This part of the discovery also has an interesting story behind it. According to Karatsuba's later memoirs, he didn't even know that the paper was published under both his and Ofman's names until he received its reprints in 1962\. Kolmogorov also reportedly ended his seminar right after Karatsuba presented the proof. At the time Soviet computers were still massive machines using vacuum tubes and performing only thousands of operations per second. For this reason reducing the number of multiplications was especially important.
 
-LEGACY
+# LEGACY
 
 TOOM-COOK (TOOM-3 AND TOOM-K)  
 First branching of it was the Toom-Cook or Toom-3 from 1963 (also evolved to Toom-k)  which is a direct mathematical generalization of Karatsuba. It involves the splitting of a number into 3 (or k parts depending whether Toom-3 or Toom-k) which reduces the multiplications implicated. So instead of cutting the number in 2 it cuts it in 3 parts, which brings down the cost to about O(n^1.465). As for Toom-k it generalizes this operation to k parts, with 2k-1 multiplications.
@@ -26,42 +26,44 @@ Modified versions are used in HPC (High-Performance Computing), graphics pipelin
 KARATSUBA TODAY  
 Meanwhile Karatsuba multiplication is still used in Python once its used chunks of big integers get large enough, which is around 630 digits. After that it moves to a more efficient algorithm. Another use can be found in cryptography. RSA and Elliptic Curve Cryptography (ECC) depend on multiplying massive, multi-hundred-digit prime numbers. To speed up their security protocols hardware accelerators like FPGAs and ASICs implement Karatsuba.
 
-RECONSTRUCTION
+# RECONSTRUCTION
 
 PSEUDOCODE  
 The pseudocode is provided below:  
-**const** BASE \= 10
 
-*/\* Count the size of num in BASE. For example, 12345 has a size of 5 in base 10 and a size of 2 in base 1024\. \*/*  
-**function** size\_in\_base(num)  
-    string\_num \= num.toString()  
-	**return** string\_num.length()
+	const BASE = 10
 
-*/\* Split a digit into its low "d" digits and its high digits. For example, split\_at(12345, 3\) will extract the 3 final digits, giving: high=12, low=345. \*/*  
-**function** split\_at(num, d)  
-	hi \=  num / (BASE ^ d)   
-    low \= num % (BASE ^ d) */\* remainder of division \*/*  
-	**return** hi, low
+	/* Count the size of num in BASE. For example, 12345 has a size of 5 in base 10 and a size of 2 in base 1024. */
+	function size_in_base(num)
+		string_num = num.toString()
+		return string_num.length()
 
-**function** karatsuba(num1, num2)  
-    **if** (num1 \< BASE or num2 \< BASE)  
-        **return** num1 × num2 */\* fall back to traditional multiplication \*/*  
-      
-    */\* Calculates the size of the numbers. \*/*  
-    m \= max(size\_in\_base(num1), size\_in\_base(num2))  
-    m2 \= floor(m / 2)   
-    */\* m2 \= ceil (m / 2\) will also work \*/*  
-      
-    */\* Split the digit sequences in the middle. \*/*  
-    high1, low1 \= split\_at(num1, m2)  
-    high2, low2 \= split\_at(num2, m2)  
-      
-    */\* 3 recursive calls made to numbers approximately half the size. \*/*  
-    z0 \= karatsuba(low1, low2)  
-    z3 \= karatsuba(low1 \+ high1, low2 \+ high2)  
-    z2 \= karatsuba(high1, high2)  
-      
-    **return** (z2 × BASE ^ (m2 × 2)) \+ ((z3 \- z2 \- z0) × BASE ^ m2) \+ z0
+	/* Split a digit into its low "d" digits and its high digits. For example, split_at(12345, 3) will extract the 3 final digits, giving: high=12, low=345. */
+	function split_at(num, d)
+		hi =  num / (BASE ^ d) 
+ 		low = num % (BASE ^ d) /* remainder of division */
+		return hi, low
+	
+	function karatsuba(num1, num2)
+	    if (num1 < BASE or num2 < BASE)
+  	      return num1 × num2 /* fall back to traditional multiplication */
+  	  
+    /* Calculates the size of the numbers. */
+    m = max(size_in_base(num1), size_in_base(num2))
+    m2 = floor(m / 2) 
+    /* m2 = ceil (m / 2) will also work */
+    
+    /* Split the digit sequences in the middle. */
+    high1, low1 = split_at(num1, m2)
+    high2, low2 = split_at(num2, m2)
+    
+    /* 3 recursive calls made to numbers approximately half the size. */
+    z0 = karatsuba(low1, low2)
+    z3 = karatsuba(low1 + high1, low2 + high2)
+    z2 = karatsuba(high1, high2)
+    
+    return (z2 × BASE ^ (m2 × 2)) + ((z3 - z2 - z0) × BASE ^ m2) + z0
+
 
 AMBIGUITIES  
 In the original paper Karatsuba considered the squaring of binary numbers containing 2m digits, which were then split into two halves of m digits. The calculations were also based on powers of two, without considering numbers of different lengths. In our implementation we decided not to limit the numbers to these sizes. Instead we use half \= MAX(na, nb) DIV 2 for splitting both operands. This also means that if one of the numbers is much shorter than the other, its upper part might be empty. For this reason we added two additional cases, where only the longer number is split and two recursive multiplications are performed instead of three.
@@ -78,39 +80,47 @@ To analyse run-times we used steady\_clock and took the median of multiple test 
 
 Finally, the implementation only considers unsigned integers. Negative numbers, division and conversion to decimal were not included.
 
-EVALUATION: THEORETICAL APPROACH
+## EVALUATION: THEORETICAL APPROACH
 
-Karatsuba algorithm, in theory, is expected to be able to help to reduce complexity of multiplication from *O*(*${n}^{2}$*) to *$O({n}^{{\log }_{2}3})$.* This improvement happens because Karatsuba multiplication uses three multiplications instead of the usual four. To understand this better let’s assume X and Y are numbers containing n digits. Let’s start by splitting them approximately in half:
+Karatsuba algorithm, in theory, is expected to help reduce the complexity of multiplication from $O(n^2)$ to $O(n^{\log_2 3})$. This improvement happens because Karatsuba multiplication uses three multiplications instead of the usual four. To understand this better, let’s assume $X$ and $Y$ are numbers containing $n$ digits. Let’s start by splitting them approximately in half:
 
-$X={X}_{1}{B}^{m}+{X}_{0}$           $Y={Y}_{1}{B}^{m}+{Y}_{0}$, with B base and m \= (n/2)
+$$
+X = X_1 B^m + X_0, \qquad Y = Y_1 B^m + Y_0, \quad \text{with base } B \text{ and } m \approx n/2
+$$
 
-In traditional multiplication, we would need to calculate four products of  ${X}_{0}$, ${X}_{1}$, ${Y}_{0}$,${\ Y}_{1}$. Meanwhile Karatsuba figured out a method to reach the same result in three:
+In traditional multiplication, we would need to calculate four products of $X_0, X_1, Y_0, Y_1$. Karatsuba figured out a method to reach the same result in three:
 
-${z}_{0}={X}_{0}{Y}_{0}$        ${z}_{1}={X}_{1}{Y}_{1}$       ${z}_{2}=({X}_{1}+{X}_{0})({Y}_{1}+{Y}_{0})-{z}_{1}-{z}_{0}$ \= ${X}_{1}{Y}_{0}+{X}_{0}{Y}_{1}$
+$$
+z_0 = X_0 Y_0, \qquad z_1 = X_1 Y_1, \qquad z_2 = (X_1 + X_0)(Y_1 + Y_0) - z_1 - z_0 = X_1 Y_0 + X_0 Y_1
+$$
 
-The three results are then combined to get the final product of X and Y: 
+The three results are then combined to get the final product of $X$ and $Y$:
 
-$X*Y={z}_{1}{B}^{2m}+{z}_{2}{B}^{m}+{z}_{0}$  
-This method allows us to exchange the last two multiplications with addition and subtraction, helping the algorithm gain efficiency. 
+$$
+X \cdot Y = z_1 B^{2m} + z_2 B^m + z_0
+$$
+
+This method allows us to exchange the last two multiplications with addition and subtraction, helping the algorithm gain efficiency.
 
 COMPLEXITY ANALYSIS  
 The time complexity of the Karatsuba algorithm can be found using the following recurrence relation:
 
-$T(n)=3T(n/2)+\Theta (n)$
+$$T(n)=3T(n/2)+\Theta (n)$$
 
 *3T(n/2)* here stands for the three recursive multiplications of numbers which are half the original size and *Θ(n)* represents the addition and subtraction operations present. Using the Master Theorem we get that a \= 3, b \= 2\. Then the complexity of Karatsuba is:  
-$T(n)=\Theta ({n}^{{\log }_{2}3})\approx \Theta ({n}^{1,585})$
 
-We can immediately see that the Karatsuba algorithm should be faster that traditional multiplication, which would have the complexity of *O*(*${n}^{2}$*). 
+$$T(n)=\Theta ({n}^{{\log }_{2}3})\approx \Theta ({n}^{1,585})$$
 
-EVALUATION: EXPERIMENTAL APPROACH
+We can immediately see that the Karatsuba algorithm should be faster that traditional multiplication, which would have the complexity of O(n^2).
+
+# EVALUATION: EXPERIMENTAL APPROACH
 
 IMPLEMENTATION  
 For the implementation we will be using two files, karatsuba.cpp containing the Karatsuba algorithm and multiply.cpp containing the traditional multiplication method. To see how the algorithm works let's go through the pseudocode of the functions involved and check the recursion on a small scale example. We will then compare the results with the measurements from bench.csv. The pseudocode follows the code itself, meaning that we can also use it to see how many operations are performed in each part.
 
 The measurements are given in bytes for memory (peak\_aux\_bytes) and microseconds for time (median\_us).
 
-# CONVENTIONS
+CONVENTIONS
 
 First we have to consider how the numbers are stored. Instead of using individual digits, the implementation works with unsigned 64-bit limbs. Limbs are unsigned 64-bit words stored in little-endian order with A\[0\] being the least significant limb. They are placed in little-endian order, meaning that the first one (A\[0\]) contains the least significant part of the number. For the calculations we use B \= 2^64, with all word arithmetic performed modulo B. Meanwhile x \+ k refers to an array starting at index k and LEN(x) gives us its length. 
 
@@ -122,43 +132,43 @@ The pseudocode also contains ASSERT, which is used for checking the correctness 
 
 For the execution time we use heritage::ScopedTimer from ADS\_metrics.hpp. It is started by both KARATSUBA() and multiply() before anything else is done, including checking for empty inputs. When the function finishes, the time is added to m.elapsed\_us. This means that if the same metrics object is used again, the previous time will still be included. Because of this we use a new object for every measurement. 
 
-# SCHOOLBOOK KERNAL
+SCHOOLBOOK KERNAL
 
 SCHOOLBOOK-RAW computes the full product of two limb sequences into a zero-filled output buffer. It uses MUL-64 which multiplies two 64-bit words and returns the 128-bit result as a low and a high word. MUL-64 in turn splits each operand into 32-bit halves so that each partial product will fit in 64 bits.
-
-1  PROCEDURE MUL-64(a, b)  
-2  	MASK ← 0xFFFFFFFF  
-3  	a0 ← a AND MASK ; a1 ← a \>\> 32  
-4  	b0 ← b AND MASK ; b1 ← b \>\> 32  
-5  	p0 ← a0 · b0 ; p1 ← a0 · b1 ; p2 ← a1 · b0 ; p3 ← a1 · b1  
-6  	mid ← (p0 \>\> 32\) \+ (p1 AND MASK) \+ (p2 AND MASK)  
-7  	lo ← (p0 AND MASK) OR (mid \<\< 32\)  
-8  	hi ← p3 \+ (p1 \>\> 32\) \+ (p2 \>\> 32\) \+ (mid \>\> 32\)  
-9  	RETURN (lo, hi)  
-10 END PROCEDURE  
+	
+	1  PROCEDURE MUL-64(a, b)
+	2  	MASK ← 0xFFFFFFFF
+	3  	a0 ← a AND MASK ; a1 ← a >> 32
+	4  	b0 ← b AND MASK ; b1 ← b >> 32
+	5  	p0 ← a0 · b0 ; p1 ← a0 · b1 ; p2 ← a1 · b0 ; p3 ← a1 · b1
+	6  	mid ← (p0 >> 32) + (p1 AND MASK) + (p2 AND MASK)
+	7  	lo ← (p0 AND MASK) OR (mid << 32)
+	8  	hi ← p3 + (p1 >> 32) + (p2 >> 32) + (mid >> 32)
+	9  	RETURN (lo, hi)
+	10 END PROCEDURE
  
 
 All the partial sums fit into 64 bits, with the largest possible value of mid being 3(2^32 − 1). 
 
 The SCHOOLBOOK-RAW function then uses MUL-64 to multiply each limb of the first number with every limb of the second: 
 
-1  PROCEDURE SCHOOLBOOK-RAW(x, na, y, nb, r, m)  
-2  	FOR i ← 0 TO na − 1 DO  
-3          carry ← 0  
-4      	FOR j ← 0 TO nb − 1 DO  
-5              (p.lo, p.hi) ← MUL-64(x\[i\], y\[j\])  
-6              s1 ← p.lo \+ r\[i \+ j\]                  // mod B  
-7              c1 ← (s1 \< p.lo) ? 1 : 0  
-8              s2 ← s1 \+ carry                       // mod B  
-9              c2 ← (s2 \< s1) ? 1 : 0  
-10             r\[i \+ j\] ← s2  
-11             carry ← p.hi \+ c1 \+ c2  
-12             m.limb\_ops ← m.limb\_ops \+ 1  
-13     	END FOR  
-14     	r\[i \+ nb\] ← carry                    	// assignment, not addition  
-15 	END FOR  
-16 END PROCEDURE  
- 
+	1  PROCEDURE SCHOOLBOOK-RAW(x, na, y, nb, r, m)
+	2  	FOR i ← 0 TO na − 1 DO
+	3          carry ← 0
+	4      	FOR j ← 0 TO nb − 1 DO
+	5              (p.lo, p.hi) ← MUL-64(x[i], y[j])
+	6              s1 ← p.lo + r[i + j]                  // mod B
+	7              c1 ← (s1 < p.lo) ? 1 : 0
+	8              s2 ← s1 + carry                       // mod B
+	9              c2 ← (s2 < s1) ? 1 : 0
+	10             r[i + j] ← s2
+	11             carry ← p.hi + c1 + c2
+	12             m.limb_ops ← m.limb_ops + 1
+	13     	END FOR
+	14     	r[i + nb] ← carry                    	// assignment, not addition
+	15 	END FOR
+	16 END PROCEDURE
+
 
 For this function the output buffer has to contain at least na \+ nb limbs, be filled with zeros and be separate from the inputs. 
 
@@ -172,131 +182,130 @@ For the recursion we also need three additional functions, used for adding and s
 
 The first one is ADD-INTO, which adds one sequence of limbs into another. If a carry is produced it continues through the remaining limbs until there is no carry left. 
 
-1  PROCEDURE ADD-INTO(dst, dst\_len, src, src\_len, m)  
-2  	ASSERT src\_len \<= dst\_len  
-3  	carry ← 0  
-4  	i ← 0  
-5  	WHILE i \< src\_len DO  
-6      	s1 ← dst\[i\] \+ src\[i\]                 	// mod B  
-7      	c1 ← (s1 \< dst\[i\]) ? 1 : 0  
-8      	s2 ← s1 \+ carry                      	// mod B  
-9      	c2 ← (s2 \< s1) ? 1 : 0  
-10         dst\[i\] ← s2  
-11         carry ← c1 \+ c2  
-12         m.limb\_ops ← m.limb\_ops \+ 1  
-13     	i ← i \+ 1  
-14 	END WHILE  
-15 	WHILE carry ≠ 0 AND i \< dst\_len DO            // propagate carry  
-16         carry ← (dst\[i\] \= B − 1\) ? 1 : 0  
-17         dst\[i\] ← dst\[i\] \+ 1                      // mod B  
-18         m.limb\_ops ← m.limb\_ops \+ 1  
-19     	i ← i \+ 1  
-20 	END WHILE  
-21 	ASSERT carry \= 0  
-22 END PROCEDURE  
+	1  PROCEDURE ADD-INTO(dst, dst_len, src, src_len, m)
+	2  	ASSERT src_len <= dst_len
+	3  	carry ← 0
+	4  	i ← 0
+	5  	WHILE i < src_len DO
+	6      	s1 ← dst[i] + src[i]                 	// mod B
+	7      	c1 ← (s1 < dst[i]) ? 1 : 0
+	8      	s2 ← s1 + carry                      	// mod B
+	9      	c2 ← (s2 < s1) ? 1 : 0
+	10         dst[i] ← s2
+	11         carry ← c1 + c2
+	12         m.limb_ops ← m.limb_ops + 1
+	13     	i ← i + 1
+	14 	END WHILE
+	15 	WHILE carry ≠ 0 AND i < dst_len DO            // propagate carry
+	16         carry ← (dst[i] = B − 1) ? 1 : 0
+	17         dst[i] ← dst[i] + 1                      // mod B
+	18         m.limb_ops ← m.limb_ops + 1
+	19     	i ← i + 1
+	20 	END WHILE
+	21 	ASSERT carry = 0
+	22 END PROCEDURE
  
 
 The carry can only be 0 or 1\. If c1 \= 1, the result s1 cannot exceed B − 2, meaning that adding the previous carry will not cause another overflow. Meanwhile SUB-FROM performs subtraction in a similar way, but instead of carrying it has to consider borrowing. 
 
 SUB-FROM subtracts one sequence from another in place, with the same structure and borrow propagation.
 
-1  PROCEDURE SUB-FROM(x, x\_len, y, y\_len, m)  
-2  	ASSERT y\_len \<= x\_len  
-3  	borrow ← 0  
-4  	i ← 0  
-5  	WHILE i \< y\_len DO  
-6      	d ← x\[i\] − y\[i\]                      	// mod B  
-7      	b1 ← (x\[i\] \< y\[i\]) ? 1 : 0  
-8      	x\[i\] ← d − borrow                    	// mod B  
-9          borrow ← b1 OR ((d \< borrow) ? 1 : 0\)	// previous borrow on the right  
-10         m.limb\_ops ← m.limb\_ops \+ 1  
-11     	i ← i \+ 1  
-12 	END WHILE  
-13 	WHILE borrow ≠ 0 AND i \< x\_len DO            // propagate borrow  
-14         borrow ← (x\[i\] \= 0\) ? 1 : 0  
-15     	x\[i\] ← x\[i\] − 1                      	// mod B  
-16         m.limb\_ops ← m.limb\_ops \+ 1  
-17     	i ← i \+ 1  
-18 	END WHILE  
-19 	ASSERT borrow \= 0  
-20 END PROCEDURE  
+	1  PROCEDURE SUB-FROM(x, x_len, y, y_len, m)
+	2  	ASSERT y_len <= x_len
+	3  	borrow ← 0
+	4  	i ← 0
+	5  	WHILE i < y_len DO
+	6      	d ← x[i] − y[i]                      	// mod B
+	7      	b1 ← (x[i] < y[i]) ? 1 : 0
+	8      	x[i] ← d − borrow                    	// mod B
+	9          borrow ← b1 OR ((d < borrow) ? 1 : 0)	// previous borrow on the right
+	10         m.limb_ops ← m.limb_ops + 1
+	11     	i ← i + 1
+	12 	END WHILE
+	13 	WHILE borrow ≠ 0 AND i < x_len DO            // propagate borrow
+	14         borrow ← (x[i] = 0) ? 1 : 0
+	15     	x[i] ← x[i] − 1                      	// mod B
+	16         m.limb_ops ← m.limb_ops + 1
+	17     	i ← i + 1
+	18 	END WHILE
+	19 	ASSERT borrow = 0
+	20 END PROCEDURE
  
-
 On line 9, the test d \< borrow is true only when d \= 0 and borrow \= 1, in which case the subtraction borrows as well. The right-hand side must be evaluated with the previous value of borrow, which is why the update is written in that order.
 
 ADD-SHIFTED adds a source at a given offset into an output buffer and truncates it at the end of the buffer. The truncation is safe only because the discarded limbs are zero, and the loop on lines 4–6 checks this in debug builds.
 
-1  PROCEDURE ADD-SHIFTED(out, out\_len, shift, src, src\_len, m)  
-2  	IF shift \< out\_len THEN room ← out\_len − shift ELSE room ← 0  
-3  	use ← MIN(src\_len, room)  
-4  	FOR i ← use TO src\_len − 1 DO  
-5          ASSERT src\[i\] \= 0                        // debug: discarded limbs are zero  
-6  	END FOR  
-7  	IF use \> 0 THEN  
-8          ADD-INTO(out \+ shift, room, src, use, m)  
-9  	END IF  
-10 END PROCEDURE
+	1  PROCEDURE ADD-SHIFTED(out, out_len, shift, src, src_len, m)
+	2  	IF shift < out_len THEN room ← out_len − shift ELSE room ← 0
+	3  	use ← MIN(src_len, room)
+	4  	FOR i ← use TO src_len − 1 DO
+	5          ASSERT src[i] = 0                        // debug: discarded limbs are zero
+	6  	END FOR
+	7  	IF use > 0 THEN
+	8          ADD-INTO(out + shift, room, src, use, m)
+	9  	END IF
+	10 END PROCEDURE
+
 
 Only the limbs which fit into the output are added. The remaining ones are ignored, but this is only possible if they are equal to zero. For this reason the function also checks the discarded limbs on lines 4–6. 
 
-# THE RECURSION
+THE RECURSION
 
 KARATSUBA-REC multiplies two sequences of lengths na and nb. Below the threshold it calls the schoolbook kernel. Above it, it splits each operand at a point h close to half of the longer one. The lower parts have length l and the upper parts length h\_up, and the split point is the same for both operands.
 
-1  PROCEDURE KARATSUBA-REC(a, na, b, nb, depth)  
-2      m.max\_depth ← MAX(m.max\_depth, depth)  
-3  	IF na \<= thr OR nb \<= thr THEN  
-4      	out ← ALLOC(na \+ nb)  
-5          SCHOOLBOOK-RAW(a, na, b, nb, out, m)  
-6          RETURN out  
-7  	END IF  
-8  	half ← MAX(na, nb) DIV 2  
-9  	la ← MIN(half, na)  
-10 	ha ← na − la  
-11 	lb ← MIN(half, nb)  
-12 	hb ← nb − lb  
-13 	total ← na \+ nb  
-14  
-15 	IF ha \= 0 THEN                            	// fast path 1: na \<= half  
-16     	z0 ← KARATSUBA-REC(a, la, b, lb, depth \+ 1\)        // a · b\_lo  
-17     	z1 ← KARATSUBA-REC(a, la, b \+ lb, hb, depth \+ 1\)   // a · b\_hi  
-18     	out ← ALLOC(total)  
-19         ADD-SHIFTED(out, total, 0, z0, LEN(z0))  
-20         ADD-SHIFTED(out, total, half, z1, LEN(z1))  
-21         RETURN out  
-22 	END IF  
-23  
-24 	IF hb \= 0 THEN                            	// fast path 2: nb \<= half  
-25     	z0 ← KARATSUBA-REC(a, la, b, lb, depth \+ 1\)        // a\_lo · b  
-26     	z1 ← KARATSUBA-REC(a \+ la, ha, b, lb, depth \+ 1\)   // a\_hi · b  
-27     	out ← ALLOC(total)  
-28         ADD-SHIFTED(out, total, 0, z0, LEN(z0))  
-29         ADD-SHIFTED(out, total, half, z1, LEN(z1))  
-30         RETURN out  
-31 	END IF  
-32  
-33 	// General case: la \= lb \= half, and ha \> 0, hb \> 0  
-34 	z0 ← KARATSUBA-REC(a, half, b, half, depth \+ 1\)          	// a\_lo · b\_lo  
-35 	z2 ← KARATSUBA-REC(a \+ half, ha, b \+ half, hb, depth \+ 1\)	// a\_hi · b\_hi  
-36 	sa ← ALLOC(MAX(half, ha) \+ 1\)  
-37     ADD-INTO(sa, LEN(sa), a, half, m)  
-38     ADD-INTO(sa, LEN(sa), a \+ half, ha, m)                   	// sa \= a\_lo \+ a\_hi  
-39 	sb ← ALLOC(MAX(half, hb) \+ 1\)  
-40     ADD-INTO(sb, LEN(sb), b, half, m)  
-41     ADD-INTO(sb, LEN(sb), b \+ half, hb, m)                   	// sb \= b\_lo \+ b\_hi  
-42 	z1 ← KARATSUBA-REC(sa, LEN(sa), sb, LEN(sb), depth \+ 1\)  	//  
- 43  FREE(sa) ; FREE(sb)  
-44  SUB-FROM(z1, LEN(z1), z0, LEN(z0), m)                    // z1 ← z1 − z0  
-45  SUB-FROM(z1, LEN(z1), z2, LEN(z2), m)                    // z1 ← z1 − z2  
-46  out ← ALLOC(total)  
-47  ADD-SHIFTED(out, total, 0, z0, LEN(z0), m)  
-48  ADD-SHIFTED(out, total, half, z1, LEN(z1), m)  
-49  ADD-SHIFTED(out, total, 2 · half, z2, LEN(z2), m)  
-50  RETURN out  
-51 END PROCEDURE  
- 
+	1  PROCEDURE KARATSUBA-REC(a, na, b, nb, depth)
+	2      m.max_depth ← MAX(m.max_depth, depth)
+	3  	IF na <= thr OR nb <= thr THEN
+	4      	out ← ALLOC(na + nb)
+	5          SCHOOLBOOK-RAW(a, na, b, nb, out, m)
+	6          RETURN out
+	7  	END IF
+	8  	half ← MAX(na, nb) DIV 2
+	9  	la ← MIN(half, na)
+	10 	ha ← na − la
+	11 	lb ← MIN(half, nb)
+	12 	hb ← nb − lb
+	13 	total ← na + nb
+	14
+	15 	IF ha = 0 THEN                            	// fast path 1: na <= half
+	16     	z0 ← KARATSUBA-REC(a, la, b, lb, depth + 1)        // a · b_lo
+	17     	z1 ← KARATSUBA-REC(a, la, b + lb, hb, depth + 1)   // a · b_hi
+	18     	out ← ALLOC(total)
+	19         ADD-SHIFTED(out, total, 0, z0, LEN(z0))
+	20         ADD-SHIFTED(out, total, half, z1, LEN(z1))
+	21         RETURN out
+	22 	END IF
+	23
+	24 	IF hb = 0 THEN                            	// fast path 2: nb <= half
+	25     	z0 ← KARATSUBA-REC(a, la, b, lb, depth + 1)        // a_lo · b
+	26     	z1 ← KARATSUBA-REC(a + la, ha, b, lb, depth + 1)   // a_hi · b
+	27     	out ← ALLOC(total)
+	28         ADD-SHIFTED(out, total, 0, z0, LEN(z0))
+	29         ADD-SHIFTED(out, total, half, z1, LEN(z1))
+	30         RETURN out
+	31 	END IF
+	32
+	33 	// General case: la = lb = half, and ha > 0, hb > 0
+	34 	z0 ← KARATSUBA-REC(a, half, b, half, depth + 1)          	// a_lo · b_lo
+	35 	z2 ← KARATSUBA-REC(a + half, ha, b + half, hb, depth + 1)	// a_hi · b_hi
+	36 	sa ← ALLOC(MAX(half, ha) + 1)
+	37     ADD-INTO(sa, LEN(sa), a, half, m)
+	38     ADD-INTO(sa, LEN(sa), a + half, ha, m)                   	// sa = a_lo + a_hi
+	39 	sb ← ALLOC(MAX(half, hb) + 1)
+	40     ADD-INTO(sb, LEN(sb), b, half, m)
+	41     ADD-INTO(sb, LEN(sb), b + half, hb, m)                   	// sb = b_lo + b_hi
+	42 	z1 ← KARATSUBA-REC(sa, LEN(sa), sb, LEN(sb), depth + 1)  	//
+	 43  FREE(sa) ; FREE(sb)
+	44  SUB-FROM(z1, LEN(z1), z0, LEN(z0), m)                    // z1 ← z1 − z0
+	45  SUB-FROM(z1, LEN(z1), z2, LEN(z2), m)                    // z1 ← z1 − z2
+	46  out ← ALLOC(total)
+	47  ADD-SHIFTED(out, total, 0, z0, LEN(z0), m)
+	48  ADD-SHIFTED(out, total, half, z1, LEN(z1), m)
+	49  ADD-SHIFTED(out, total, 2 · half, z2, LEN(z2), m)
+	50  RETURN out
+	51 END PROCEDURE
 
-# EXAMPLE
+EXAMPLE
 
 To understand how the recursion works let's try multiplying two small sequences of limbs: 
 
@@ -365,7 +374,7 @@ We can note that the traditional method is indeed faster when multiplying smalle
 
 However, once the numbers reach 64 limbs Karatsuba starts performing better. At 2048 limbs it is already around 4.1 times faster than the traditional method. This improvement does come with a larger memory usage, which in our tests increased from 12,256 bytes at 256 limbs to 98,464 bytes at 2048 limbs.
 
-SOURCES
+# SOURCES
 
 * R. Crandall & C. Pomerance. *Prime Numbers – A Computational Perspective*. Second Edition, Springer, 2005\. Section 9.5.1: Karatsuba and Toom–Cook methods, pg. 473\.  
 * GNU Multiple Precision Arithmetic Library. (n.d.). *Multiplication algorithms*. [https\://gmplib.org/manual/Multiplication-Algorithms](https://gmplib.org/manual/Multiplication-Algorithms)  
