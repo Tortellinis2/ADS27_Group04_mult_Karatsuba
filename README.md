@@ -1,8 +1,10 @@
-# Karatsuba multiplication
+# ReadME
+
+# Karatsuba Multiplication: Overview
 
 Implementation of Karatsuba multiplication for unsigned big integers stored as arrays of 64-bit limbs. A schoolbook multiplication is included as the reference and as the base case of the recursion. Every call reports its operation counts, allocations, memory peak and time, so the two algorithms can be compared on the same inputs.
 
-## Contents
+## Files
 
 | File | Content |
 | --- | --- |
